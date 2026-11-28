@@ -5,11 +5,17 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from app.config import get_settings
 from app.ingest import SUPPORTED, ingest_file
 
+from pydantic import BaseModel, Field
+from app.rag import answer
+
 app = FastAPI(title="Docs Assistant")
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=1000)
 
 
 @app.get("/health")
@@ -37,3 +43,7 @@ async def upload(file: UploadFile = File(...)):
         raise HTTPException(422, str(e))
 
     return {"file": dest.name, "chunks": chunks}
+
+@app.post("/ask")
+def ask(req: AskRequest):
+    return answer(req.question)
