@@ -1,0 +1,39 @@
+from pathlib import Path
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
+
+from app.config import get_settings
+from app.ingest import SUPPORTED, ingest_file
+
+app = FastAPI(title="Docs Assistant")
+
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+@app.get("/health")
+def health():
+    settings = get_settings()
+    return {"status": "ok", "llm_model": settings.llm_model}
+
+
+@app.post("/documents")
+async def upload(file: UploadFile = File(...)):
+    ext = Path(file.filename).suffix.lower()
+    if ext not in SUPPORTED:
+        raise HTTPException(400, f"Unsupported file type: {ext}")
+
+    data = await file.read()
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, "File too large (max 10 MB)")
+
+    dest = UPLOAD_DIR / Path(file.filename).name
+    dest.write_bytes(data)
+
+    try:
+        chunks = ingest_file(dest)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+    return {"file": dest.name, "chunks": chunks}

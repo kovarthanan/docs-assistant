@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Vector DB data
+chroma_data/
+uploads/
+
+# Angular
+node_modules/
+dist/
+.angular/
