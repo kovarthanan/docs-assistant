@@ -215,4 +215,8 @@ I used Claude as a coding assistant. I had my own plan for the application and a
 
 ## Screenshots
 
-_<add screenshots here>_
+![Upload with suggested questions](docs/screenshots/1-upload.png)
+![Answer with citations](docs/screenshots/2-answer.png)
+![Not found guardrail](docs/screenshots/3-not-found.png)
+![Upload validation](docs/screenshots/4-error.png)
+![API docs](docs/screenshots/5-swagger.png)
