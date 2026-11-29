@@ -4,6 +4,11 @@ from langchain_openai import ChatOpenAI
 from app.config import get_settings
 from app.ingest import get_vectorstore
 
+import logging
+import time
+
+logger = logging.getLogger("docs_assistant.rag")
+
 TOP_K = 5
 NOT_FOUND = "I couldn't find this in the uploaded documents."
 
@@ -31,12 +36,22 @@ def _format(docs) -> str:
 
 def answer(question: str) -> dict:
     s = get_settings()
+    t0 = time.perf_counter()
     docs = get_vectorstore().similarity_search(question, k=TOP_K)
+    retrieval_ms = (time.perf_counter() - t0) * 1000
     if not docs:
+        logger.info("retrieved=0 retrieval_ms=%.0f not_found=True", retrieval_ms)
         return {"answer": NOT_FOUND, "sources": []}
 
     llm = ChatOpenAI(model=s.llm_model, api_key=s.openai_api_key, temperature=0)
+    t1 = time.perf_counter()
     result = (PROMPT | llm).invoke({"context": _format(docs), "question": question})
+    llm_ms = (time.perf_counter() - t1) * 1000
+
+    usage = result.usage_metadata or {}
+    logger.info("retrieved=%d retrieval_ms=%.0f llm_ms=%.0f input_tokens=%s output_tokens=%s not_found=%s",
+                len(docs), retrieval_ms, llm_ms, usage.get("input_tokens"),
+                usage.get("output_tokens"), result.content.strip() == NOT_FOUND)
 
     sources = [
         {"id": i, "source": d.metadata.get("source"), "page": _page(d),
@@ -44,6 +59,7 @@ def answer(question: str) -> dict:
         for i, d in enumerate(docs, 1)
     ]
     return {"answer": result.content, "sources": sources}
+
 
 def suggest_questions(text: str) -> list[str]:
     """Generate 3 starter questions from the start of a document."""

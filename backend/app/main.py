@@ -8,6 +8,12 @@ from app.config import get_settings
 from app.ingest import SUPPORTED, ingest_file
 from app.rag import answer, suggest_questions
 
+import logging
+import time
+import uuid
+
+from fastapi import Request
+
 app = FastAPI(title="Docs Assistant")
 
 app.add_middleware(
@@ -16,6 +22,21 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logger = logging.getLogger("docs_assistant")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = request.headers.get("x-request-id", uuid.uuid4().hex[:8])
+    start = time.perf_counter()
+    response = await call_next(request)
+    latency_ms = (time.perf_counter() - start) * 1000
+    logger.info("request_id=%s method=%s path=%s status=%s latency_ms=%.0f",
+                request_id, request.method, request.url.path, response.status_code, latency_ms)
+    response.headers["x-request-id"] = request_id
+    return response
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)

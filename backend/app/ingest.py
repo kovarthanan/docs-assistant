@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from langchain_chroma import Chroma
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_core.documents import Document
+from pypdf import PdfReader
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -18,12 +19,20 @@ def get_vectorstore() -> Chroma:
         persist_directory=s.chroma_dir,
     )
 
+def _load(path: Path, ext: str) -> list[Document]:
+    if ext == ".pdf":
+        reader = PdfReader(str(path))
+        return [
+            Document(page_content=page.extract_text() or "", metadata={"page": i})
+            for i, page in enumerate(reader.pages)
+        ]
+    return [Document(page_content=path.read_text(encoding="utf-8"), metadata={})]
+
 
 def ingest_file(path: Path) -> list:
     """Load a file, split it into chunks, embed and store them. Returns the chunks."""
     ext = path.suffix.lower()
-    loader = PyPDFLoader(str(path)) if ext == ".pdf" else TextLoader(str(path), encoding="utf-8")
-    docs = loader.load()
+    docs = _load(path, ext)
 
     if ext == ".pdf" and sum(len(d.page_content.strip()) for d in docs) < 50:
         raise ValueError("No text found. This may be a scanned PDF; OCR is not supported yet.")
