@@ -44,3 +44,15 @@ def answer(question: str) -> dict:
         for i, d in enumerate(docs, 1)
     ]
     return {"answer": result.content, "sources": sources}
+
+def suggest_questions(text: str) -> list[str]:
+    """Generate 3 starter questions from the start of a document."""
+    s = get_settings()
+    llm = ChatOpenAI(model=s.llm_model, api_key=s.openai_api_key, temperature=0.3)
+    prompt = ("Read this document excerpt and write 3 short questions a user could ask "
+              "about it. One per line, no numbering.\n\n" + text[:4000])
+    try:
+        lines = llm.invoke(prompt).content.splitlines()
+        return [l.strip("-• ").strip() for l in lines if l.strip()][:3]
+    except Exception:
+        return []  # suggestions are optional; never fail the upload

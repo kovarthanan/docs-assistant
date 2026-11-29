@@ -1,13 +1,12 @@
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.ingest import SUPPORTED, ingest_file
-
-from pydantic import BaseModel, Field
-from app.rag import answer
-from fastapi.middleware.cors import CORSMiddleware
+from app.rag import answer, suggest_questions
 
 app = FastAPI(title="Docs Assistant")
 
@@ -21,6 +20,7 @@ app.add_middleware(
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
@@ -50,7 +50,13 @@ async def upload(file: UploadFile = File(...)):
     except ValueError as e:
         raise HTTPException(422, str(e))
 
-    return {"file": dest.name, "chunks": chunks}
+    sample = "\n".join(c.page_content for c in chunks[:5])
+    return {
+        "file": dest.name,
+        "chunks": len(chunks),
+        "suggestions": suggest_questions(sample),
+    }
+
 
 @app.post("/ask")
 def ask(req: AskRequest):

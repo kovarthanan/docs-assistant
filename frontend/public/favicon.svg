@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- document -->
+  <path d="M14 4h24l14 14v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#5b5bd6"/>
+  <path d="M38 4v10a4 4 0 0 0 4 4h10z" fill="#8f8ff0"/>
+  <!-- text lines -->
+  <rect x="18" y="24" width="20" height="4" rx="2" fill="#fff" opacity=".85"/>
+  <rect x="18" y="32" width="14" height="4" rx="2" fill="#fff" opacity=".85"/>
+  <!-- chat bubble -->
+  <path d="M34 38h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-12l-6 5v-5h-4a4 4 0 0 1-4-4V42a4 4 0 0 1 4-4z" fill="#ffb020"/>
+  <circle cx="40" cy="47" r="2" fill="#fff"/>
+  <circle cx="45" cy="47" r="2" fill="#fff"/>
+  <circle cx="50" cy="47" r="2" fill="#fff"/>
+</svg>

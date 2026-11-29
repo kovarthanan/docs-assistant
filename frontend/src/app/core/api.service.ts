@@ -18,6 +18,7 @@ export interface AskResponse {
 export interface UploadResponse {
   file: string;
   chunks: number;
+  suggestions: string[];
 }
 
 @Injectable({ providedIn: 'root' })
