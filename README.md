@@ -4,8 +4,13 @@ Chat with your documents. Upload PDF, TXT or Markdown files, ask questions, and 
 
 Built for the Newpage Solutions AI FDE assignment (Option 1: Chat With Your Docs).
 
-- **Demo video:** _<Loom link>_
-- **Screenshots:** see [Screenshots](#screenshots)
+- **Demo video:** [_<Loom link>_](https://www.loom.com/share/a6961ac3483848f48c739bdea93a91c4)
+- **Screenshots:** see [Screenshots]!
+[Upload with suggested questions](docs/screenshots/1-upload.png)
+![Answer with citations](docs/screenshots/2-answer.png)
+![Not found guardrail](docs/screenshots/3-not-found.png)
+![Upload validation](docs/screenshots/4-error.png)
+![API docs](docs/screenshots/5-swagger.png)
 
 ---
 
