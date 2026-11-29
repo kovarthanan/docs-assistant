@@ -7,8 +7,16 @@ from app.ingest import SUPPORTED, ingest_file
 
 from pydantic import BaseModel, Field
 from app.rag import answer
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Docs Assistant")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
