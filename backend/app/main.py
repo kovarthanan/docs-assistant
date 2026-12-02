@@ -49,6 +49,12 @@ class AskRequest(BaseModel):
 
 @app.get("/health")
 def health():
+    """Return service liveness and the configured LLM model name.
+
+    Response fields:
+    - **status**: always ``"ok"`` when the service is running.
+    - **llm_model**: the model name from settings (e.g. ``"gpt-4o-mini"``).
+    """
     settings = get_settings()
     return {"status": "ok", "llm_model": settings.llm_model}
 
@@ -81,4 +87,7 @@ async def upload(file: UploadFile = File(...)):
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    return answer(req.question)
+    return answer(req.question)  
+
+
+

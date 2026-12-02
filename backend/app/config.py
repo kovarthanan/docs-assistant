@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     chroma_dir: str = "chroma_data"
 
     model_config = SettingsConfigDict(env_file=".env")
-
-
+        
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+    

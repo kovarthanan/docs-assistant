@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "backend test runner",
+      "description": "When a Python file in backend/app is saved, run backend tests",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "cmd /c \"cd backend && .venv\\Scripts\\python -m pytest -v\""
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
